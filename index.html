@@ -16,9 +16,13 @@
 <style>
 :root{--bg:#0a0e13;--card:#121923;--card2:#18212d;--line:#223041;--txt:#e8eef5;--mut:#8a98a8;--acc:#b8f23c;--rest:#4cc9f0;--warn:#ff7a59}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overscroll-behavior:none}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overscroll-behavior:none;overflow-x:hidden;width:100%;-webkit-text-size-adjust:100%;touch-action:pan-y;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+input{-webkit-user-select:text;user-select:text}
+/* Statusleiste: Inhalt läuft sauber darunter weg statt zu verschwimmen */
+body::before{content:'';position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:linear-gradient(var(--bg) 55%,rgba(10,14,19,.0));z-index:60;pointer-events:none}
+button{touch-action:manipulation}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
-.screen{position:fixed;inset:0;overflow-y:auto;padding:max(16px,env(safe-area-inset-top)) 16px max(24px,env(safe-area-inset-bottom));display:none}
+.screen{position:fixed;inset:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;touch-action:pan-y;padding:max(16px,calc(env(safe-area-inset-top) + 8px)) max(16px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));display:none}
 .screen.on{display:block}
 .wrap{max-width:520px;margin:0 auto}
 h1{font-size:26px;margin:6px 0 2px;letter-spacing:-.5px}
@@ -58,12 +62,12 @@ h3{margin:22px 4px 8px;font-size:14px;color:var(--mut);font-weight:600;text-tran
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 14px}
 .chips button{padding:10px 14px;border-radius:12px;background:var(--card2);border:1.5px solid transparent;min-width:48px}
 .chips button.on{border-color:var(--acc);color:var(--acc);background:#1b2a14}
-.sheet{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:flex-end;z-index:20}
+.sheet{position:fixed;inset:0;touch-action:pan-y;overflow:hidden;background:rgba(0,0,0,.6);display:none;align-items:flex-end;z-index:20}
 .sheet.on{display:flex}
-.sheet .in{background:var(--card);width:100%;max-height:88dvh;overflow:auto;border-radius:26px 26px 0 0;padding:20px 18px max(24px,env(safe-area-inset-bottom));max-width:560px;margin:0 auto}
+.sheet .in{background:var(--card);width:100%;max-height:88dvh;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;touch-action:pan-y;border-radius:26px 26px 0 0;padding:20px 18px max(24px,env(safe-area-inset-bottom));max-width:560px;margin:0 auto}
 .sheet h2{margin:0 0 6px}
 label.f{display:block;margin:14px 0 4px;font-size:14px;color:var(--mut)}
-input[type=date]{width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--txt);font:inherit}
+input[type=date]{-webkit-appearance:none;appearance:none;min-width:0;max-width:100%;min-height:46px;display:block;width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--txt);font:inherit}
 .sw{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
 .sw input{width:22px;height:22px;accent-color:var(--acc)}
 /* Workout */
