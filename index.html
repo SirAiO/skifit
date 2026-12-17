@@ -5,7 +5,7 @@
 <title>Ski-Fit Trainer</title>
 <meta name="claude:search" content="Dunkle Workout-App für die Skivorbereitung mit Intervall-Timer. Eine Strichfigur macht jede Übung vor, ein Ring läuft um sie herum ab. Trainingstage, Verlauf und Serie werden auf dem Gerät gespeichert. Auch als Fitness-Timer oder Skigymnastik-App bekannt.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<meta name="theme-color" content="#0a0e13">
+<meta name="theme-color" content="#070a10">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -120,6 +120,47 @@ input[type=date]{-webkit-appearance:none;appearance:none;min-width:0;max-width:1
 #pausedTag{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(10,14,19,.85);padding:8px 16px;border-radius:12px;font-weight:700;letter-spacing:.1em;display:none}
 #done .big{font-size:64px;text-align:center;margin:40px 0 0}
 #done h2{text-align:center;font-size:28px;margin:8px 0}
+
+/* ===== Liquid Glass ===== */
+:root{--bg:#070a10;--card:rgba(255,255,255,.075);--card2:rgba(255,255,255,.115);--line:rgba(255,255,255,.15);--mut:#9aa8ba;
+ --blur:blur(24px) saturate(180%);--hl:inset 0 1px 0 rgba(255,255,255,.30),inset 0 -1px 0 rgba(255,255,255,.05),inset 0 0 22px rgba(255,255,255,.035);--sh:0 10px 30px rgba(0,0,0,.35)}
+html{background:var(--bg)}
+body{background:transparent}
+body::after{content:'';position:fixed;inset:-10%;z-index:-1;pointer-events:none;background:
+ radial-gradient(48% 34% at 12% 6%,rgba(184,242,60,.30),transparent 72%),
+ radial-gradient(50% 36% at 100% 32%,rgba(76,201,240,.26),transparent 72%),
+ radial-gradient(60% 40% at 8% 96%,rgba(130,95,255,.28),transparent 72%),
+ radial-gradient(40% 30% at 90% 100%,rgba(255,122,89,.14),transparent 72%)}
+body::before{height:calc(env(safe-area-inset-top) + 4px);background:linear-gradient(rgba(7,10,16,.78),rgba(7,10,16,0));-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);-webkit-mask-image:linear-gradient(#000 55%,transparent);mask-image:linear-gradient(#000 55%,transparent)}
+.card,.stat,.tile,.tip,.icon-btn,.lv button,.chips button,.opt,.btn.ghost,.ctrls button,.stp button,.sheet .in,#plus30,.d.plan,input[type=date]{-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);box-shadow:var(--hl),var(--sh)}
+.card,.stat,.tile,.lv button,.chips button,.opt,.stp button,.icon-btn,.btn.ghost,input[type=date]{border:1px solid var(--line)}
+.card,.tile,.tip{border-radius:28px}
+.stat{border-radius:24px}
+.icon-btn{border-radius:50%;width:46px;height:46px}
+.btn{border-radius:26px;background:linear-gradient(180deg,rgba(220,255,120,.97),rgba(166,230,36,.93));box-shadow:inset 0 1.5px 0 rgba(255,255,255,.65),inset 0 -2px 6px rgba(80,120,0,.25),0 8px 26px rgba(184,242,60,.30);text-shadow:0 1px 0 rgba(255,255,255,.3)}
+.btn.ghost{background:var(--card2);box-shadow:var(--hl),var(--sh);text-shadow:none}
+.lv button,.opt,.chips button{border-radius:20px}
+.lv button.on,.chips button.on,.opt.on{background:rgba(184,242,60,.16);border-color:rgba(184,242,60,.75);box-shadow:var(--hl),0 0 22px rgba(184,242,60,.18)}
+.d{border-color:rgba(255,255,255,.22)}
+.d.plan{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.35)}
+.d.done{background:linear-gradient(180deg,rgba(220,255,120,.95),rgba(166,230,36,.9));box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 4px 14px rgba(184,242,60,.35)}
+.tip{background:rgba(76,201,240,.10);border:1px solid rgba(76,201,240,.32)}
+.hist{border-color:rgba(255,255,255,.09)}
+.sw{border-color:rgba(255,255,255,.09)}
+.sheet{background:rgba(0,0,0,.38);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.sheet .in{background:rgba(28,36,52,.58);-webkit-backdrop-filter:blur(40px) saturate(190%);backdrop-filter:blur(40px) saturate(190%);border:1px solid rgba(255,255,255,.18);border-bottom:0;border-radius:34px 34px 0 0;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.35),0 -12px 40px rgba(0,0,0,.4)}
+.sheet .in::before{content:'';display:block;width:38px;height:5px;border-radius:3px;background:rgba(255,255,255,.3);margin:-8px auto 14px}
+input[type=date]{background:var(--card2);border-radius:18px}
+#wo{background:none}
+.seg .tr{background:rgba(255,255,255,.14);box-shadow:inset 0 1px 2px rgba(0,0,0,.3)}
+.stage::before{content:'';position:absolute;inset:7%;border-radius:50%;background:radial-gradient(circle at 30% 22%,rgba(255,255,255,.16),rgba(255,255,255,.04) 55%,rgba(255,255,255,.07));border:1px solid rgba(255,255,255,.14);box-shadow:var(--hl),0 14px 40px rgba(0,0,0,.35);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.ctrls{padding:10px 20px;border-radius:50px;background:rgba(255,255,255,.07);border:1px solid var(--line);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);box-shadow:var(--hl),var(--sh);margin-bottom:6px}
+.ctrls button{background:rgba(255,255,255,.10);box-shadow:var(--hl);border:1px solid rgba(255,255,255,.12)}
+.ctrls button.big{background:linear-gradient(180deg,rgba(220,255,120,.97),rgba(166,230,36,.93));border:0;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.65),0 8px 26px rgba(184,242,60,.35)}
+#plus30{background:rgba(76,201,240,.14);border-color:rgba(76,201,240,.6);border-radius:20px}
+#toast{background:rgba(184,242,60,.92);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-radius:22px;box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 10px 30px rgba(0,0,0,.35)}
+#pausedTag{background:rgba(20,28,40,.5);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);border:1px solid var(--line);border-radius:18px}
+.num{background:var(--card2);border-radius:22px;-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur)}
 </style>
 </head>
 <body>
@@ -910,7 +951,7 @@ window.__sheet=()=>{
 };
 
 render();
-if('serviceWorker' in navigator&&location.protocol.startsWith('http')){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+if('serviceWorker' in navigator&&location.protocol.startsWith('http')){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{})}
 </script>
 </body>
 </html>
