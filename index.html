@@ -191,6 +191,23 @@ body::after{opacity:.65}
 .stage::before{box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 8px 24px rgba(0,0,0,.3)}
 .card,.tile,.tip{border-radius:24px}
 h1{font-size:30px;letter-spacing:-.6px}
+
+/* ===== Ring vorn, Szene dahinter ===== */
+#fig,#tFig{-webkit-clip-path:circle(45% at 50% 50%);clip-path:circle(45% at 50% 50%)}
+.ringsvg{pointer-events:none}
+#pausedTag{z-index:2}
+/* ===== Einstellungen gruppiert ===== */
+.sheet h4{margin:22px 6px 8px;font-size:13px;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:.06em}
+.grp{background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:20px;padding:2px 14px}
+.grp .sw:last-child{border-bottom:0}
+.grp label.f:first-child{margin-top:12px}
+.grp .chips{margin-bottom:12px}
+.grp input[type=date]{margin-bottom:12px}
+.grp .btn{margin:10px 0}
+.grp .btn+.btn{margin-top:0}
+.tapbtn{padding:38px 0;font-size:34px;border-radius:32px}
+.tapbtn:active{transform:scale(.96)}
+.tcount{font-size:22px;font-weight:700;color:var(--txt);margin-top:2px}
 </style>
 </head>
 <body>
@@ -211,8 +228,8 @@ h1{font-size:30px;letter-spacing:-.6px}
   <h2 id="exName"></h2>
   <p id="exSub"></p>
   <div class="stage">
-    <svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="94" fill="none" stroke="#18222e" stroke-width="7"/><circle id="ring" cx="100" cy="100" r="94" fill="none" stroke="var(--acc)" stroke-width="7" stroke-linecap="round" transform="rotate(-90 100 100)"/></svg>
     <svg viewBox="0 0 200 200" id="fig"></svg>
+    <svg viewBox="0 0 200 200" class="ringsvg"><circle cx="100" cy="100" r="94" fill="none" stroke="#18222e" stroke-width="7"/><circle id="ring" cx="100" cy="100" r="94" fill="none" stroke="var(--acc)" stroke-width="7" stroke-linecap="round" transform="rotate(-90 100 100)"/></svg>
     <div id="pausedTag">PAUSE</div>
   </div>
   <div class="digwrap"><div id="digits">0:00</div><button id="plus30">+30 s</button></div>
@@ -232,8 +249,8 @@ h1{font-size:30px;letter-spacing:-.6px}
   <div class="wrap" style="display:flex;flex-direction:column;align-items:center;min-height:100%">
     <div class="top" style="display:flex;align-items:center;gap:10px;width:100%"><button class="icon-btn" id="tClose" aria-label="Zurück"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="secbox" style="flex:1;text-align:center"><div id="tTitle" style="font-weight:700;font-size:17px"></div><div id="tSub" style="font-size:12.5px;color:var(--mut)"></div></div><button class="icon-btn vbtn" aria-label="Stimme an/aus"><svg viewBox="0 0 24 24"></svg></button></div>
     <div class="stage" style="margin-top:14px">
-      <svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="94" fill="none" stroke="#18222e" stroke-width="7"/><circle id="tRing" cx="100" cy="100" r="94" fill="none" stroke="var(--acc)" stroke-width="7" stroke-linecap="round" transform="rotate(-90 100 100)"/></svg>
       <svg viewBox="0 0 200 200" id="tFig"></svg>
+      <svg viewBox="0 0 200 200" class="ringsvg"><circle cx="100" cy="100" r="94" fill="none" stroke="#18222e" stroke-width="7"/><circle id="tRing" cx="100" cy="100" r="94" fill="none" stroke="var(--acc)" stroke-width="7" stroke-linecap="round" transform="rotate(-90 100 100)"/></svg>
     </div>
     <div id="tDigits">0:00</div>
     <p id="tHint" style="max-width:440px;color:#b8c4d1;font-size:14px;line-height:1.4;margin:6px 16px 0"></p>
@@ -254,8 +271,8 @@ h1{font-size:30px;letter-spacing:-.6px}
 const KEY='skifit:v1';
 let mem=null;
 function loadS(){try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return mem||{}}}
-const DEF=()=>({plan:[0,2,4],level:1,sound:true,vib:true,skiDate:'',history:[],resume:null,tipOff:false,lv:[{w:30,r:10},{w:45,r:10},{w:60,r:15}],brk:120,str:45,anim:1.5,coordFirst:true,warm:'full',eq:{rope:false,ball:false,pad:true,wall:true},voice:true,slow:true,school:2,schoolOff:'',sex:'',sqT:180,tests:[]});
-let S=Object.assign(DEF(),loadS());
+const DEF=()=>({plan:[0,2,4],level:1,sound:true,vib:true,skiDate:'',history:[],resume:null,tipOff:false,lv:[{w:30,r:10},{w:45,r:10},{w:60,r:15}],brk:120,str:45,anim:1.5,coordFirst:true,warm:'full',eq:{rope:false,ball:false,pad:true,wall:true},voice:true,slow:true,school:2,schoolOff:'',sex:'',sqT:180,tests:[],created:Date.now(),lastBackup:0,bakSnooze:0});
+let S=Object.assign(DEF(),loadS());if(!S.created)S.created=Date.now();
 const LV=l=>S.lv[l-1];
 function save(){mem=S;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
@@ -759,6 +776,8 @@ function render(){
   const standalone=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone;
   const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
   const tip=(!standalone&&!S.tipOff&&location.protocol!=='file:')?'<div class="tip"><b>Als App installieren</b><br>'+(ios?'Tippe in Safari auf <b>Teilen</b> und dann auf <b>„Zum Home-Bildschirm“</b>.':'Öffne das Browser-Menü (⋮) und wähle <b>„App installieren“</b> bzw. <b>„Zum Startbildschirm“</b>.')+' Dann läuft sie im Vollbild und auch offline.<br><button id="tipOff">Verstanden</button></div>':'';
+  const hasData=S.history.length||S.tests.length,bakAge=Date.now()-Math.max(S.lastBackup||0,S.created||0),bakDue=hasData&&bakAge>7*864e5&&Date.now()>(S.bakSnooze||0);
+  const bak=bakDue?'<div class="tip" style="background:rgba(255,122,89,.10);border-color:rgba(255,122,89,.35)"><b>Backup fällig</b><br>'+(S.lastBackup?'Dein letztes Backup ist '+Math.floor((Date.now()-S.lastBackup)/864e5)+' Tage alt.':'Du hast noch kein Backup gemacht.')+' Speichere deine Daten kurz in „Dateien“ oder iCloud.<br><button id="bakNow" style="color:var(--acc)">Jetzt sichern</button> &nbsp; <button id="bakLater">Später</button></div>':'';
   const res=S.resume&&S.resume.steps&&Date.now()-S.resume.ts<6*36e5&&S.resume.idx<S.resume.steps.length?S.resume:null;
   const hist=S.history.slice(-8).reverse().map(h=>{const d=new Date(h.d+'T00:00:00');return'<div class="hist"><span>'+DAYS[wdIdx(d)]+', '+p2(d.getDate())+'.'+p2(d.getMonth()+1)+'. <i>'+(h.src==='school'?'Schule':h.src==='manual'?'Zuhause (nachgetragen)':'Stufe '+h.level+' · '+Math.round(h.sec/60)+' Min.')+'</i></span><span class="'+(h.done?'ok':'no')+'">'+(h.done?'✓ geschafft':'abgebrochen')+'</span></div>'}).join('')||'<p class="sub" style="padding:8px 4px">Noch kein Training gespeichert.</p>';
   $('#homeIn').innerHTML=
@@ -769,7 +788,7 @@ function render(){
    (res?'<button class="btn" id="bRes">Fortsetzen ('+res.idx+'/'+res.steps.length+')</button><button class="btn ghost" id="bGo">Neu starten</button>':'<button class="btn'+(!doneToday&&schoolDay(now)?' ghost':'')+'" id="bGo">'+(doneToday?'Nochmal trainieren':schoolDay(now)?'Stattdessen zuhause trainieren':'Workout starten')+'</button>')+
    '<button class="lnk" id="bWarm">Warm-up: '+WARM[S.warm][0]+' · ändern</button><div class="week">'+week+'</div></div>'+
    '<div class="stats"><div class="stat"><b>'+weekCount(now)+'/'+Math.max(S.plan.length,1)+'</b><span>diese Woche</span></div><div class="stat"><b>'+streak()+'</b><span>Wochen-Serie</span></div><div class="stat"><b>'+S.history.filter(h=>h.done).length+'</b><span>Workouts</span></div></div>'+
-   '<button class="btn ghost" id="bTests" style="margin-top:14px">Fitnesstest</button>'+tip+'<h3>Verlauf</h3><div class="card" style="margin-top:0;padding:8px 14px">'+hist+'</div>';
+   '<button class="btn ghost" id="bTests" style="margin-top:14px">Fitnesstest</button>'+bak+tip+'<h3>Verlauf</h3><div class="card" style="margin-top:0;padding:8px 14px">'+hist+'</div>';
   $('#setBtn').onclick=openSettings;
   document.querySelectorAll('[data-lv]').forEach(b=>b.onclick=()=>{S.level=+b.dataset.lv;save();render()});
   $('#bGo').onclick=()=>openEquip(()=>startWorkout(S.level));
@@ -778,6 +797,8 @@ function render(){
   if($('#bSch'))$('#bSch').onclick=()=>{markDone(today,'school');render();toast('Eingetragen – gut gemacht!')};
   document.querySelectorAll('.d').forEach(b=>b.onclick=()=>dayMenu(b.dataset.date));
   if(res)$('#bRes').onclick=()=>startWorkout(res.level,res);
+  if($('#bakNow'))$('#bakNow').onclick=()=>exportData();
+  if($('#bakLater'))$('#bakLater').onclick=()=>{S.bakSnooze=Date.now()+2*864e5;save();render()};
   if($('#tipOff'))$('#tipOff').onclick=()=>{S.tipOff=true;save();render()};
 }
 
@@ -810,24 +831,29 @@ const stp=(k,label,val,unit)=>'<div class="sw"><span>'+label+'</span><span class
 const LIM={w:[10,300,5],r:[0,120,5],brk:[30,600,15],str:[20,180,5]};
 function openSettings(){
   const keep=$('#sheetIn').scrollTop;
+  const sw=(t,sub,id,on)=>'<div class="sw"><span>'+t+(sub?'<br><small class="sub">'+sub+'</small>':'')+'</span><input type="checkbox" id="'+id+'" '+(on?'checked':'')+'></div>';
+  const bakTxt=S.lastBackup?'Letztes Backup: '+new Date(S.lastBackup).toLocaleDateString('de-DE'):'Noch kein Backup gemacht';
   $('#sheetIn').innerHTML='<h2>Einstellungen</h2>'+
+   '<h4>Training</h4><div class="grp">'+
    '<label class="f">Trainingstage (3× pro Woche, 45 Min.)</label><div class="chips" id="dayChips">'+DAYS.map((d,i)=>'<button data-d="'+i+'" class="'+(S.plan.includes(i)?'on':'')+'">'+d+'</button>').join('')+'</div>'+
-   '<label class="f" style="margin-top:20px">Training in der Schule (Wochentag)</label><div class="chips" id="schChips">'+DAYS.map((d,i)=>'<button data-s="'+i+'" class="'+(S.school!==''&&S.school!==null&&+S.school===i?'on':'')+'">'+d+'</button>').join('')+'<button data-s="" class="'+(S.school===''||S.school===null?'on':'')+'">keins</button></div>'+
+   '<label class="f">Training in der Schule (Wochentag)</label><div class="chips" id="schChips">'+DAYS.map((d,i)=>'<button data-s="'+i+'" class="'+(S.school!==''&&S.school!==null&&+S.school===i?'on':'')+'">'+d+'</button>').join('')+'<button data-s="" class="'+(S.school===''||S.school===null?'on':'')+'">keins</button></div>'+
    '<label class="f" for="schOff">Kein Schul-Training bis einschließlich (Ferien, optional)</label><input type="date" id="schOff" value="'+S.schoolOff+'">'+
-   '<label class="f" for="skiD" style="margin-top:20px">Datum der Skifahrt (optional)</label><input type="date" id="skiD" value="'+S.skiDate+'">'+
-   '<label class="f" style="margin-top:20px">Zeiten pro Stufe (Belastung / Pause)</label>'+
-   S.lv.map((l,i)=>stp('w'+i,'Stufe '+(i+1)+' · Belastung',l.w,' s')+stp('r'+i,'Stufe '+(i+1)+' · Pause',l.r,' s')).join('')+
-   '<label class="f" style="margin-top:20px">Weitere Zeiten</label>'+
-   stp('brk','Pause zwischen den Runden',fmt(S.brk),'')+stp('str','Dehnen pro Seite',S.str,' s')+
-   '<label class="f" style="margin-top:20px">Tempo der Animationen</label><div class="chips" id="animChips">'+[[2,'Sehr langsam'],[1.5,'Langsam'],[1,'Normal']].map(a=>'<button data-a="'+a[0]+'" class="'+(S.anim===a[0]?'on':'')+'">'+a[1]+'</button>').join('')+'</div>'+
-   '<div class="sw"><span>Koordination direkt nach dem Warm-up<br><small class="sub">frisch ist Balance sicherer</small></span><input type="checkbox" id="sCoord" '+(S.coordFirst?'checked':'')+'></div>'+
-   '<div class="sw"><span>Sprachansagen<br><small class="sub">sagt Übung und Dauer an</small></span><input type="checkbox" id="sVoice" '+(S.voice?'checked':'')+'></div>'+
-   '<div class="sw"><span>Langsame Squats in Runde 2<br><small class="sub">3 s runter, 1 s hoch statt normaler Squats</small></span><input type="checkbox" id="sSlow" '+(S.slow?'checked':'')+'></div>'+
-   '<div class="sw"><span>Töne</span><input type="checkbox" id="sSnd" '+(S.sound?'checked':'')+'></div>'+
-   (navigator.vibrate?'<div class="sw"><span>Vibration</span><input type="checkbox" id="sVib" '+(S.vib?'checked':'')+'></div>':'')+
-   '<label class="f" style="margin-top:20px">Datensicherung</label><button class="btn ghost" id="bExp">Backup speichern / teilen</button><button class="btn ghost" id="bImp">Backup laden</button><input type="file" id="fImp" accept=".json,application/json" hidden>'+
+   '<label class="f" for="skiD">Datum der Skifahrt (optional)</label><input type="date" id="skiD" value="'+S.skiDate+'">'+
+   '</div>'+
+   '<h4>Übungen</h4><div class="grp">'+
+   sw('Koordination direkt nach dem Warm-up','frisch ist Balance sicherer','sCoord',S.coordFirst)+
+   sw('Langsame Squats in Runde 2','3 s runter, 1 s hoch statt normaler Squats','sSlow',S.slow)+
+   '<label class="f">Tempo der Animationen</label><div class="chips" id="animChips">'+[[2,'Sehr langsam'],[1.5,'Langsam'],[1,'Normal']].map(a=>'<button data-a="'+a[0]+'" class="'+(S.anim===a[0]?'on':'')+'">'+a[1]+'</button>').join('')+'</div>'+
+   '</div>'+
+   '<h4>Zeiten pro Stufe</h4><div class="grp">'+
+   S.lv.map((l,i)=>stp('w'+i,'Stufe '+(i+1)+' · Belastung',l.w,' s')+stp('r'+i,'Stufe '+(i+1)+' · Pause',l.r,' s')).join('')+'</div>'+
+   '<h4>Weitere Zeiten</h4><div class="grp">'+stp('brk','Pause zwischen den Runden',fmt(S.brk),'')+stp('str','Dehnen pro Seite',S.str,' s')+'</div>'+
+   '<h4>Ansagen &amp; Töne</h4><div class="grp">'+
+   sw('Sprachansagen','sagt Übung und Dauer an','sVoice',S.voice)+sw('Töne','','sSnd',S.sound)+
+   (navigator.vibrate?sw('Vibration','','sVib',S.vib):'')+'</div>'+
+   '<h4>Daten</h4><div class="grp"><p class="sub" style="margin:12px 0 0">'+bakTxt+'</p><button class="btn ghost" id="bExp">Backup speichern / teilen</button><button class="btn ghost" id="bImp">Backup laden</button><input type="file" id="fImp" accept=".json,application/json" hidden></div>'+
    '<button class="btn ghost" id="bDel" style="color:var(--warn);margin-top:18px">Alle Daten löschen</button>'+
-   '<button class="btn" id="bClose" style="margin-top:18px">Fertig</button><p class="sub" style="text-align:center;margin-top:14px;font-size:12px">Stimme: erzeugt mit ElevenLabs</p>';
+   '<button class="btn" id="bClose" style="margin-top:12px">Fertig</button><p class="sub" style="text-align:center;margin-top:14px;font-size:12px">Stimme: erzeugt mit ElevenLabs</p>';
   openSheet();$('#sheetIn').scrollTop=keep;
   document.querySelectorAll('#dayChips button').forEach(b=>b.onclick=()=>{const d=+b.dataset.d,i=S.plan.indexOf(d);i<0?S.plan.push(d):S.plan.splice(i,1);S.plan.sort();b.classList.toggle('on');save()});
   document.querySelectorAll('.stp button').forEach(b=>b.onclick=()=>{
@@ -844,7 +870,7 @@ function openSettings(){
   $('#sCoord').onchange=e=>{S.coordFirst=e.target.checked;save()};
   $('#skiD').onchange=e=>{S.skiDate=e.target.value;save()};
   $('#sSnd').onchange=e=>{S.sound=e.target.checked;save()};
-  $('#sVib').onchange=e=>{S.vib=e.target.checked;save()};
+  if($('#sVib'))$('#sVib').onchange=e=>{S.vib=e.target.checked;save()};
   $('#bClose').onclick=()=>{closeSheet();render()};
   $('#bExp').onclick=exportData;
   $('#bImp').onclick=()=>$('#fImp').click();
@@ -854,8 +880,8 @@ function openSettings(){
 function exportData(){
   const blob=new Blob([JSON.stringify(S,null,1)],{type:'application/json'});
   try{const f=new File([blob],'skifit-backup.json',{type:'application/json'});
-    if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f]}).catch(()=>{});return}}catch(e){}
-  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='skifit-backup.json';document.body.appendChild(a);a.click();a.remove();
+    if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f]}).then(()=>{S.lastBackup=Date.now();save();toast('Backup gesichert')}).catch(()=>{});return}}catch(e){}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='skifit-backup.json';document.body.appendChild(a);a.click();a.remove();S.lastBackup=Date.now();save();
 }
 
 /* =============== Fitnesstest =============== */
@@ -901,6 +927,7 @@ function tPaint(){
   if(T.st==='idle'){
     let extra='';
     if(T.type==='squat')extra='<div class="sw" style="justify-content:center;gap:14px;border:0"><span>Zeit</span><span class="stp"><button id="sqM">−</button><b>'+fmt(S.sqT)+'</b><button id="sqP">+</button></span></div><p class="sub" style="margin:0 0 8px">Die PDF nennt die Zeit nicht – frag deinen Lehrer und stell sie hier ein.</p>';
+    if(d.kind==='reps')extra+='<p class="sub" style="margin:0 0 10px">Tippe bei jeder Wiederholung auf „+1“.</p>';
     tCtl(extra+'<button class="btn" id="tGo">Start (5 s Vorlauf)</button>');
     $('#tGo').onclick=tStart;
     if($('#sqM')){$('#sqM').onclick=()=>{S.sqT=Math.max(30,S.sqT-30);save();tPaint()};$('#sqP').onclick=()=>{S.sqT=Math.min(600,S.sqT+30);save();tPaint()}}
@@ -908,7 +935,7 @@ function tPaint(){
 }
 function tRing(f){const r=$('#tRing');r.style.strokeDasharray=CIRC;r.style.strokeDashoffset=CIRC*(1-Math.max(0,Math.min(1,f)))}
 function tStart(){
-  ac();unlockSpeech();T.st='prep';T.t0=performance.now()+5000;lockWake();
+  ac();unlockSpeech();T.st='prep';T.cnt=0;T.t0=performance.now()+5000;lockWake();
   $('#tSub').textContent='Mach dich bereit';$('#tRing').style.stroke='var(--rest)';
   tCtl('<button class="btn ghost" id="tAb">Abbrechen</button>');$('#tAb').onclick=()=>{T.st='idle';tPaint()};
   sayC(['Mach dich bereit.'],'Mach dich bereit');T.lastS=-1;
@@ -922,8 +949,13 @@ function tFrame(now){
     $('#tDigits').textContent=Math.max(1,sc);tRing(rem/5);
     if(rem<=0){T.st='run';T.t0=now;T.lastS=-1;beep(880,300);vib(120);sayC(['Los!'],'Los!');
       $('#tSub').textContent=d.kind==='hold'?'Halten!':'Los!';$('#tRing').style.stroke='var(--acc)';
-      tCtl('<button class="btn" id="tStop">'+(d.kind==='hold'?'Stopp':'Abbrechen')+'</button>');
-      $('#tStop').onclick=()=>{if(d.kind==='hold')tFinish(Math.round((performance.now()-T.t0)/1000));else{T.st='idle';tPaint()}};}
+      if(d.kind==='hold'){tCtl('<button class="btn" id="tStop">Stopp</button>');$('#tStop').onclick=()=>tFinish(Math.round((performance.now()-T.t0)/1000))}
+      else{tCtl('<button class="btn tapbtn" id="tTap">+1</button><div style="display:flex;gap:10px;margin-top:10px"><button class="btn ghost" id="tMinus" style="padding:12px">−1</button><button class="btn ghost" id="tStop" style="padding:12px">Abbrechen</button></div>');
+        const upd=()=>{$('#tLive').innerHTML='<span class="tcount">'+T.cnt+' geschafft</span>'};upd();
+        const tap=ev=>{ev.preventDefault();T.cnt++;upd();beep(1320,45,.12)};
+        $('#tTap').addEventListener('pointerdown',tap);
+        $('#tMinus').onclick=()=>{T.cnt=Math.max(0,T.cnt-1);upd()};
+        $('#tStop').onclick=()=>{T.st='idle';tPaint()}}}
   }else if(T.st==='run'){
     const el=(now-T.t0)/1000;
     if(d.kind==='hold'){
@@ -944,7 +976,7 @@ function tFrame(now){
 }
 function tEnter(){
   $('#tSub').textContent='Zeit vorbei';$('#tDigits').textContent='0:00';tRing(0);
-  tCtl('<div style="margin-bottom:12px">Wie viele hast du geschafft?<br><input class="num" id="tNum" type="number" inputmode="numeric" min="0" max="999" placeholder="0"></div><button class="btn" id="tSave">Speichern</button><button class="btn ghost" id="tDrop">Verwerfen</button>');
+  tCtl('<div style="margin-bottom:12px">Wie viele hast du geschafft?<br><input class="num" id="tNum" type="number" inputmode="numeric" min="0" max="999" placeholder="0" value="'+(T.cnt||'')+'"></div><button class="btn" id="tSave">Speichern</button><button class="btn ghost" id="tDrop">Verwerfen</button>');
   $('#tSave').onclick=()=>{const v=parseInt($('#tNum').value,10);if(isNaN(v)||v<0){toast('Bitte eine Zahl eingeben');return}tFinish(v)};
   $('#tDrop').onclick=()=>{T.st='idle';tPaint()};
 }
