@@ -227,6 +227,11 @@ h1{font-size:30px;letter-spacing:-.6px}
 .calleg .lg{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
 .lg.g{background:var(--acc)}.lg.pl{border:1.5px dashed #8a98a8}.lg.ab{background:var(--warn)}.lg.sc{background:var(--rest)}
 .stat{cursor:pointer}
+
+/* ===== iPhone-App: volle Höhe (kein leerer Balken unten) ===== */
+.screen,.sheet{top:0;left:0;right:0;bottom:auto;height:var(--appH,100%)}
+body::after{bottom:auto;height:calc(var(--appH,100vh) * 1.2)}
+html,body{min-height:var(--appH,100%)}
 </style>
 </head>
 <body>
@@ -1078,6 +1083,11 @@ document.addEventListener('touchstart',e=>{const t=e.target;if(t.matches&&t.matc
 document.addEventListener('touchend',e=>{if(!el)return;const dx=e.changedTouches[0].clientX-sx,t=el;el=null;
  if(Math.abs(dx)>10){e.preventDefault();const on=dx>0;if(t.checked!==on){t.checked=on;t.dispatchEvent(new Event('change',{bubbles:true}))}}},{passive:false});
 })();
+
+/* Im Home-Bildschirm-Modus die echte Bildschirmhöhe nehmen (iOS lässt sonst unten einen Streifen frei) */
+(function(){const st=()=>navigator.standalone===true||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);
+function fit(){if(!st())return;const h=innerHeight>innerWidth?Math.max(innerHeight,screen.height):innerHeight;document.documentElement.style.setProperty('--appH',h+'px')}
+fit();addEventListener('resize',fit);addEventListener('orientationchange',()=>setTimeout(fit,200));addEventListener('pageshow',fit);})();
 </script>
 </body>
 </html>
