@@ -208,6 +208,25 @@ h1{font-size:30px;letter-spacing:-.6px}
 .tapbtn{padding:38px 0;font-size:34px;border-radius:32px}
 .tapbtn:active{transform:scale(.96)}
 .tcount{font-size:22px;font-weight:700;color:var(--txt);margin-top:2px}
+
+/* ===== Kalender ===== */
+.cw{display:grid;grid-template-columns:repeat(7,1fr) 46px;gap:5px;margin-top:6px;align-items:center}
+.cw.hd{margin-top:16px;font-size:12px;color:var(--mut);text-align:center}
+.cd{aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-size:15px;color:var(--txt);position:relative;border:1.5px solid transparent;background:rgba(255,255,255,.05);font-variant-numeric:tabular-nums}
+.cd.out{opacity:.28}
+.cd.pl{border:1.5px dashed rgba(255,255,255,.35);background:none}
+.cd.ab{border-color:var(--warn);background:rgba(255,122,89,.12)}
+.cd.g{background:linear-gradient(180deg,rgba(220,255,120,.97),rgba(166,230,36,.93));color:#0a0e13;font-weight:700;box-shadow:inset 0 1px 0 rgba(255,255,255,.55)}
+.cd.td{box-shadow:0 0 0 2px rgba(255,255,255,.75)}
+.cd i{position:absolute;top:3px;right:3px;width:7px;height:7px;border-radius:50%;background:var(--rest)}
+.wk{text-align:center;font-size:13px;color:var(--mut);font-variant-numeric:tabular-nums}
+.wk.ok{color:var(--acc);font-weight:700}
+.calsum{display:flex;justify-content:center;gap:26px;margin-top:10px;color:var(--mut);font-size:14px}
+.calsum b{color:var(--acc);font-size:22px;margin-right:4px}
+.calleg{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 14px;margin-top:14px;font-size:12px;color:var(--mut)}
+.calleg .lg{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.lg.g{background:var(--acc)}.lg.pl{border:1.5px dashed #8a98a8}.lg.ab{background:var(--warn)}.lg.sc{background:var(--rest)}
+.stat{cursor:pointer}
 </style>
 </head>
 <body>
@@ -752,10 +771,46 @@ function dayMenu(k){
    '<button class="btn" id="dmS">In der Schule erledigt</button><button class="btn ghost" id="dmH">Zuhause erledigt (nachtragen)</button>'+
    (ent.length?'<button class="btn ghost" id="dmD" style="color:var(--warn)">Einträge dieses Tages löschen</button>':'')+'<button class="btn ghost" id="dmC">Schließen</button>';
   openSheet();
-  $('#dmS').onclick=()=>{markDone(k,'school');closeSheet();render();toast('Eingetragen')};
-  $('#dmH').onclick=()=>{markDone(k,'manual');closeSheet();render();toast('Eingetragen')};
-  if(ent.length)$('#dmD').onclick=()=>{S.history=S.history.filter(h=>!(h.d===k&&h.done));save();closeSheet();render()};
-  $('#dmC').onclick=closeSheet;
+  $('#dmS').onclick=()=>{markDone(k,'school');afterDay();toast('Eingetragen')};
+  $('#dmH').onclick=()=>{markDone(k,'manual');afterDay();toast('Eingetragen')};
+  if(ent.length)$('#dmD').onclick=()=>{S.history=S.history.filter(h=>!(h.d===k&&h.done));save();afterDay()};
+  $('#dmC').onclick=afterDay;
+}
+
+/* =============== Kalender =============== */
+let CALON=false,CALM=null;
+const MONTHS=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
+function afterDay(){closeSheet();render();if(CALON)setTimeout(()=>openCal(CALM),60)}
+function openCal(m){
+  CALON=true;CALM=new Date(m.getFullYear(),m.getMonth(),1);
+  const y=CALM.getFullYear(),mo=CALM.getMonth(),today=ymd(new Date());
+  const first=new Date(y,mo,1),last=new Date(y,mo+1,0);
+  const by={};S.history.forEach(h=>{(by[h.d]=by[h.d]||[]).push(h)});
+  let doneDays=0,mins=0;
+  for(let d=1;d<=last.getDate();d++){const k=y+'-'+p2(mo+1)+'-'+p2(d),e=(by[k]||[]).filter(h=>h.done);if(e.length){doneDays++;e.forEach(h=>mins+=Math.round(h.sec/60))}}
+  let rows='';
+  for(let w=mondayOf(first);w<=last;w=addDays(w,7)){
+    let cells='';
+    for(let i=0;i<7;i++){
+      const d=addDays(w,i),k=ymd(d),inM=d.getMonth()===mo,e=by[k]||[],dn=e.filter(h=>h.done),ab=e.some(h=>!h.done);
+      const sch=dn.some(h=>h.src==='school');
+      const cls=['cd'];if(!inM)cls.push('out');if(dn.length)cls.push('g');else if(ab)cls.push('ab');else if(inM&&S.plan.includes(i))cls.push('pl');if(k===today)cls.push('td');
+      cells+='<button class="'+cls.join(' ')+'" data-k="'+k+'">'+d.getDate()+(sch?'<i></i>':'')+'</button>';
+    }
+    const wc=weekCount(w);
+    rows+='<div class="cw">'+cells+'<span class="wk '+(wc>=S.plan.length&&S.plan.length?'ok':'')+'">'+wc+'/'+Math.max(S.plan.length,1)+'</span></div>';
+  }
+  $('#sheetIn').innerHTML='<div class="row"><button class="icon-btn" id="cPrev" aria-label="Voriger Monat"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2 style="margin:0">'+MONTHS[mo]+' '+y+'</h2><button class="icon-btn" id="cNext" aria-label="Nächster Monat"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>'+
+   '<div class="calsum"><span><b>'+doneDays+'</b> Trainingstage</span><span><b>'+mins+'</b> Min.</span></div>'+
+   '<div class="cw hd">'+DAYS.map(x=>'<span>'+x+'</span>').join('')+'<span class="wk">Woche</span></div>'+rows+
+   '<div class="calleg"><span><i class="lg g"></i>trainiert</span><span><i class="lg pl"></i>geplant</span><span><i class="lg ab"></i>abgebrochen</span><span><i class="lg sc"></i>Schule</span></div>'+
+   '<p class="sub" style="margin:10px 0 0;text-align:center">Tippe auf einen Tag, um etwas einzutragen oder zu löschen.</p>'+
+   '<button class="btn ghost" id="cClose" style="margin-top:14px">Schließen</button>';
+  openSheet();
+  $('#cPrev').onclick=()=>openCal(new Date(y,mo-1,1));
+  $('#cNext').onclick=()=>openCal(new Date(y,mo+1,1));
+  $('#cClose').onclick=()=>{CALON=false;closeSheet();render()};
+  document.querySelectorAll('.cd').forEach(b=>b.onclick=()=>dayMenu(b.dataset.k));
 }
 function render(){
   const now=new Date(),today=ymd(now),wd=wdIdx(now);
@@ -788,7 +843,7 @@ function render(){
    (res?'<button class="btn" id="bRes">Fortsetzen ('+res.idx+'/'+res.steps.length+')</button><button class="btn ghost" id="bGo">Neu starten</button>':'<button class="btn'+(!doneToday&&schoolDay(now)?' ghost':'')+'" id="bGo">'+(doneToday?'Nochmal trainieren':schoolDay(now)?'Stattdessen zuhause trainieren':'Workout starten')+'</button>')+
    '<button class="lnk" id="bWarm">Warm-up: '+WARM[S.warm][0]+' · ändern</button><div class="week">'+week+'</div></div>'+
    '<div class="stats"><div class="stat"><b>'+weekCount(now)+'/'+Math.max(S.plan.length,1)+'</b><span>diese Woche</span></div><div class="stat"><b>'+streak()+'</b><span>Wochen-Serie</span></div><div class="stat"><b>'+S.history.filter(h=>h.done).length+'</b><span>Workouts</span></div></div>'+
-   '<button class="btn ghost" id="bTests" style="margin-top:14px">Fitnesstest</button>'+bak+tip+'<h3>Verlauf</h3><div class="card" style="margin-top:0;padding:8px 14px">'+hist+'</div>';
+   '<button class="btn ghost" id="bCal" style="margin-top:14px">Kalender &amp; Wochen</button>'+'<button class="btn ghost" id="bTests" style="margin-top:10px">Fitnesstest</button>'+bak+tip+'<h3>Verlauf</h3><div class="card" style="margin-top:0;padding:8px 14px">'+hist+'</div>';
   $('#setBtn').onclick=openSettings;
   document.querySelectorAll('[data-lv]').forEach(b=>b.onclick=()=>{S.level=+b.dataset.lv;save();render()});
   $('#bGo').onclick=()=>openEquip(()=>startWorkout(S.level));
@@ -796,6 +851,8 @@ function render(){
   $('#bTests').onclick=openTests;
   if($('#bSch'))$('#bSch').onclick=()=>{markDone(today,'school');render();toast('Eingetragen – gut gemacht!')};
   document.querySelectorAll('.d').forEach(b=>b.onclick=()=>dayMenu(b.dataset.date));
+  if($('#bCal'))$('#bCal').onclick=()=>openCal(new Date());
+  const st0=document.querySelector('#homeIn .stat');if(st0)st0.onclick=()=>openCal(new Date());
   if(res)$('#bRes').onclick=()=>startWorkout(res.level,res);
   if($('#bakNow'))$('#bakNow').onclick=()=>exportData();
   if($('#bakLater'))$('#bakLater').onclick=()=>{S.bakSnooze=Date.now()+2*864e5;save();render()};
@@ -826,7 +883,7 @@ function warmMins(k){const o=S.warm;S.warm=k;const m=mins(S.level);S.warm=o;retu
 /* =============== Einstellungen =============== */
 function openSheet(){$('#sheet').classList.add('on')}
 function closeSheet(){$('#sheet').classList.remove('on')}
-$('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet'&&!woOn){closeSheet();render()}});
+$('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet'&&!woOn){CALON=false;closeSheet();render()}});
 const stp=(k,label,val,unit)=>'<div class="sw"><span>'+label+'</span><span class="stp"><button data-k="'+k+'" data-d="-1">−</button><b>'+val+unit+'</b><button data-k="'+k+'" data-d="1">+</button></span></div>';
 const LIM={w:[10,300,5],r:[0,120,5],brk:[30,600,15],str:[20,180,5]};
 function openSettings(){
