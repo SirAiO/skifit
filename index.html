@@ -232,6 +232,9 @@ h1{font-size:30px;letter-spacing:-.6px}
 .screen,.sheet{top:0;left:0;right:0;bottom:auto;height:var(--appH,100%)}
 body::after{bottom:auto;height:calc(var(--appH,100vh) * 1.2)}
 html,body{min-height:var(--appH,100%)}
+.hist{width:100%;background:none;text-align:left;color:var(--txt);cursor:pointer}
+.hist:active{opacity:.55}
+.delb{color:var(--warn);font-weight:600;padding:8px 4px}
 </style>
 </head>
 <body>
@@ -769,19 +772,27 @@ function streak(){
 /* =============== Home =============== */
 function schoolDay(d){return S.school!==null&&S.school!==''&&wdIdx(d)===+S.school&&!(S.schoolOff&&ymd(d)<=S.schoolOff)}
 function markDone(date,src){S.history.push({d:date,ts:Date.now()+Math.floor(Math.random()*1000),level:0,sec:45*60,done:true,src});save()}
+const entLabel=h=>(h.src==='school'?'Schule':h.src==='manual'?'Zuhause (nachgetragen)':'Stufe '+h.level+' · '+Math.round(h.sec/60)+' Min.')+(h.done?' · geschafft':' · abgebrochen');
 function dayMenu(k){
   const d=new Date(k+'T00:00:00');if(k>ymd(new Date())){toast('Das liegt noch in der Zukunft');return}
-  const ent=S.history.filter(h=>h.d===k&&h.done);
-  $('#sheetIn').innerHTML='<h2>'+DAYL[wdIdx(d)]+', '+p2(d.getDate())+'.'+p2(d.getMonth()+1)+'.</h2><p class="sub">'+(ent.length?ent.length+' Eintrag/Einträge an diesem Tag.':'Noch nichts eingetragen.')+'</p>'+
-   '<button class="btn" id="dmS">In der Schule erledigt</button><button class="btn ghost" id="dmH">Zuhause erledigt (nachtragen)</button>'+
-   (ent.length?'<button class="btn ghost" id="dmD" style="color:var(--warn)">Einträge dieses Tages löschen</button>':'')+'<button class="btn ghost" id="dmC">Schließen</button>';
+  const ent=S.history.filter(h=>h.d===k);
+  $('#sheetIn').innerHTML='<h2>'+DAYL[wdIdx(d)]+', '+p2(d.getDate())+'.'+p2(d.getMonth()+1)+'.</h2><p class="sub">'+(ent.length?'Eingetragen an diesem Tag:':'Noch nichts eingetragen.')+'</p>'+
+   (ent.length?'<div class="grp" style="margin-bottom:14px">'+ent.map(h=>'<div class="sw"><span>'+entLabel(h)+'</span><button class="delb" data-i="'+S.history.indexOf(h)+'">Löschen</button></div>').join('')+'</div>':'')+
+   '<button class="btn" id="dmS">In der Schule erledigt</button><button class="btn ghost" id="dmH">Zuhause erledigt (nachtragen)</button><button class="btn ghost" id="dmC">Schließen</button>';
   openSheet();
   $('#dmS').onclick=()=>{markDone(k,'school');afterDay();toast('Eingetragen')};
   $('#dmH').onclick=()=>{markDone(k,'manual');afterDay();toast('Eingetragen')};
-  if(ent.length)$('#dmD').onclick=()=>{S.history=S.history.filter(h=>!(h.d===k&&h.done));save();afterDay()};
+  document.querySelectorAll('.delb').forEach(b=>b.onclick=()=>{S.history.splice(+b.dataset.i,1);save();toast('Gelöscht');dayMenu(k);render()});
   $('#dmC').onclick=afterDay;
 }
-
+function entryMenu(i){
+  const h=S.history[i];if(!h)return;const d=new Date(h.d+'T00:00:00');
+  $('#sheetIn').innerHTML='<h2>'+DAYL[wdIdx(d)]+', '+p2(d.getDate())+'.'+p2(d.getMonth()+1)+'.</h2><p class="sub">'+entLabel(h)+'</p>'+
+   '<button class="btn ghost" id="enD" style="color:var(--warn)">Dieses Training löschen</button><button class="btn" id="enC">Abbrechen</button>';
+  openSheet();
+  $('#enD').onclick=()=>{S.history.splice(i,1);save();closeSheet();render();toast('Gelöscht')};
+  $('#enC').onclick=closeSheet;
+}
 /* =============== Kalender =============== */
 let CALON=false,CALM=null;
 const MONTHS=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
@@ -839,7 +850,7 @@ function render(){
   const hasData=S.history.length||S.tests.length,bakAge=Date.now()-Math.max(S.lastBackup||0,S.created||0),bakDue=hasData&&bakAge>7*864e5&&Date.now()>(S.bakSnooze||0);
   const bak=bakDue?'<div class="tip" style="background:rgba(255,122,89,.10);border-color:rgba(255,122,89,.35)"><b>Backup fällig</b><br>'+(S.lastBackup?'Dein letztes Backup ist '+Math.floor((Date.now()-S.lastBackup)/864e5)+' Tage alt.':'Du hast noch kein Backup gemacht.')+' Speichere deine Daten kurz in „Dateien“ oder iCloud.<br><button id="bakNow" style="color:var(--acc)">Jetzt sichern</button> &nbsp; <button id="bakLater">Später</button></div>':'';
   const res=S.resume&&S.resume.steps&&Date.now()-S.resume.ts<6*36e5&&S.resume.idx<S.resume.steps.length?S.resume:null;
-  const hist=S.history.slice(-8).reverse().map(h=>{const d=new Date(h.d+'T00:00:00');return'<div class="hist"><span>'+DAYS[wdIdx(d)]+', '+p2(d.getDate())+'.'+p2(d.getMonth()+1)+'. <i>'+(h.src==='school'?'Schule':h.src==='manual'?'Zuhause (nachgetragen)':'Stufe '+h.level+' · '+Math.round(h.sec/60)+' Min.')+'</i></span><span class="'+(h.done?'ok':'no')+'">'+(h.done?'✓ geschafft':'abgebrochen')+'</span></div>'}).join('')||'<p class="sub" style="padding:8px 4px">Noch kein Training gespeichert.</p>';
+  const hist=S.history.slice(-8).reverse().map(h=>{const d=new Date(h.d+'T00:00:00');return'<button class="hist" data-i="'+S.history.indexOf(h)+'"><span>'+DAYS[wdIdx(d)]+', '+p2(d.getDate())+'.'+p2(d.getMonth()+1)+'. <i>'+(h.src==='school'?'Schule':h.src==='manual'?'Zuhause (nachgetragen)':'Stufe '+h.level+' · '+Math.round(h.sec/60)+' Min.')+'</i></span><span class="'+(h.done?'ok':'no')+'">'+(h.done?'✓ geschafft':'abgebrochen')+'</span></button>'}).join('')||'<p class="sub" style="padding:8px 4px">Noch kein Training gespeichert.</p>';
   $('#homeIn').innerHTML=
    '<div class="row"><div><h1>Ski-<b>Fit</b></h1><div class="sub">'+(ski||'Vorbereitung auf die Skifahrt')+'</div></div><button class="icon-btn" id="setBtn" aria-label="Einstellungen"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 01-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 01-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 01-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 010-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 012.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 014 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 012.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 010 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg></button></div>'+
    '<div class="card hero"><h2>'+title+'</h2><div class="sub">'+sub+'</div>'+
@@ -856,6 +867,7 @@ function render(){
   $('#bTests').onclick=openTests;
   if($('#bSch'))$('#bSch').onclick=()=>{markDone(today,'school');render();toast('Eingetragen – gut gemacht!')};
   document.querySelectorAll('.d').forEach(b=>b.onclick=()=>dayMenu(b.dataset.date));
+  document.querySelectorAll('button.hist').forEach(b=>b.onclick=()=>entryMenu(+b.dataset.i));
   if($('#bCal'))$('#bCal').onclick=()=>openCal(new Date());
   const st0=document.querySelector('#homeIn .stat');if(st0)st0.onclick=()=>openCal(new Date());
   if(res)$('#bRes').onclick=()=>startWorkout(res.level,res);
