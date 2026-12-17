@@ -161,6 +161,36 @@ input[type=date]{background:var(--card2);border-radius:18px}
 #toast{background:rgba(184,242,60,.92);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-radius:22px;box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 10px 30px rgba(0,0,0,.35)}
 #pausedTag{background:rgba(20,28,40,.5);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);border:1px solid var(--line);border-radius:18px}
 .num{background:var(--card2);border-radius:22px;-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur)}
+
+/* ===== Apple-Feeling (dezent) ===== */
+.sw input[type=checkbox]{-webkit-appearance:none;appearance:none;flex:none;width:51px;height:31px;border-radius:16px;background:rgba(120,120,128,.40);position:relative;margin:0;transition:background .25s ease;cursor:pointer;border:0;box-shadow:none}
+.sw input[type=checkbox]::after{content:'';position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(0,0,0,.35),0 0 1px rgba(0,0,0,.2);transition:transform .28s cubic-bezier(.3,1.35,.5,1),width .2s ease}
+.sw input[type=checkbox]:checked{background:#34c759}
+.sw input[type=checkbox]:checked::after{transform:translateX(20px)}
+.sw input[type=checkbox]:active::after{width:33px}
+.sw input[type=checkbox]:checked:active::after{transform:translateX(14px)}
+.sw input[type=checkbox]:focus{outline:none}
+/* sanftes Drücken wie bei iOS */
+.btn,.icon-btn,.tile,.lv button,.chips button,.opt,.ctrls button,.stp button,.d,.lnk{transition:transform .18s cubic-bezier(.3,1.2,.5,1),background .2s,opacity .2s}
+.btn:active,.tile:active,.opt:active,.lv button:active,.chips button:active{transform:scale(.97)}
+.icon-btn:active,.ctrls button:active,.stp button:active,.d:active{transform:scale(.92)}
+.lnk:active{opacity:.5}
+/* Sheets fahren sanft hoch */
+@keyframes sheetUp{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.sheet.on{animation:fadeIn .25s ease}
+.sheet.on .in{animation:sheetUp .38s cubic-bezier(.2,.9,.3,1)}
+.screen.on{animation:fadeIn .25s ease}
+/* Glas etwas zurückgenommen */
+body::after{opacity:.65}
+.card,.stat,.tile,.tip,.icon-btn,.lv button,.chips button,.opt,.btn.ghost,.ctrls button,.stp button,#plus30,.d.plan,input[type=date]{box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 4px 16px rgba(0,0,0,.22)}
+.lv button.on,.chips button.on,.opt.on{box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}
+.sheet .in{box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 -8px 30px rgba(0,0,0,.35)}
+.btn{box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 4px 14px rgba(184,242,60,.2)}
+.ctrls button.big{box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 4px 14px rgba(184,242,60,.22)}
+.stage::before{box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 8px 24px rgba(0,0,0,.3)}
+.card,.tile,.tip{border-radius:24px}
+h1{font-size:30px;letter-spacing:-.6px}
 </style>
 </head>
 <body>
@@ -794,7 +824,7 @@ function openSettings(){
    '<div class="sw"><span>Sprachansagen<br><small class="sub">sagt Übung und Dauer an</small></span><input type="checkbox" id="sVoice" '+(S.voice?'checked':'')+'></div>'+
    '<div class="sw"><span>Langsame Squats in Runde 2<br><small class="sub">3 s runter, 1 s hoch statt normaler Squats</small></span><input type="checkbox" id="sSlow" '+(S.slow?'checked':'')+'></div>'+
    '<div class="sw"><span>Töne</span><input type="checkbox" id="sSnd" '+(S.sound?'checked':'')+'></div>'+
-   '<div class="sw"><span>Vibration</span><input type="checkbox" id="sVib" '+(S.vib?'checked':'')+'></div>'+
+   (navigator.vibrate?'<div class="sw"><span>Vibration</span><input type="checkbox" id="sVib" '+(S.vib?'checked':'')+'></div>':'')+
    '<label class="f" style="margin-top:20px">Datensicherung</label><button class="btn ghost" id="bExp">Backup speichern / teilen</button><button class="btn ghost" id="bImp">Backup laden</button><input type="file" id="fImp" accept=".json,application/json" hidden>'+
    '<button class="btn ghost" id="bDel" style="color:var(--warn);margin-top:18px">Alle Daten löschen</button>'+
    '<button class="btn" id="bClose" style="margin-top:18px">Fertig</button><p class="sub" style="text-align:center;margin-top:14px;font-size:12px">Stimme: erzeugt mit ElevenLabs</p>';
@@ -952,6 +982,13 @@ window.__sheet=()=>{
 
 render();
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{})}
+
+/* Schalter auch per Wischen links/rechts (wie iOS) */
+(function(){let sx=null,el=null;
+document.addEventListener('touchstart',e=>{const t=e.target;if(t.matches&&t.matches('.sw input[type=checkbox]')){el=t;sx=e.touches[0].clientX}else el=null},{passive:true});
+document.addEventListener('touchend',e=>{if(!el)return;const dx=e.changedTouches[0].clientX-sx,t=el;el=null;
+ if(Math.abs(dx)>10){e.preventDefault();const on=dx>0;if(t.checked!==on){t.checked=on;t.dispatchEvent(new Event('change',{bubbles:true}))}}},{passive:false});
+})();
 </script>
 </body>
 </html>
